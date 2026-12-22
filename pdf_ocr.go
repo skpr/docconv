@@ -109,18 +109,17 @@ func ConvertPDFImages(path string) (BodyResult, error) {
 	return bodyResult, nil
 }
 
-// PdfHasImage verify if `path` (PDF) has images
+// PDFHasImage reports whether the first pages of the PDF at path use no fonts,
+// which means that any text is in images and needs OCR.
 func PDFHasImage(path string) bool {
-	cmd := "pdffonts -l 5 %s | tail -n +3 | cut -d' ' -f1 | sort | uniq"
-	out, err := exec.Command("bash", "-c", fmt.Sprintf(cmd, path)).Output()
+	out, err := exec.Command("pdffonts", "-l", "5", path).Output()
 	if err != nil {
 		log.Println(err)
 		return false
 	}
-	if string(out) == "" {
-		return true
-	}
-	return false
+
+	// The output is two header lines, followed by one line for each font.
+	return len(strings.Split(strings.TrimSpace(string(out)), "\n")) <= 2
 }
 
 func ConvertPDF(r io.Reader) (string, map[string]string, error) {
