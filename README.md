@@ -48,58 +48,21 @@ This may complain on macOS, which you can fix by installing [tesseract](https://
 
 ## docd tool
 
-The `docd` tool runs as either:
+The `docd` tool converts a document from the command line and prints its plain text:
 
-1.  a service on port 8888 (by default)
-
-    Documents can be sent as a multipart POST request and the plain text (body) and meta information are then returned as a JSON object.
-
-2.  a service exposed from within a Docker container
-
-    This also runs as a service, but from within a Docker container. There are three build scripts:
-
-    - [./docd/debian.sh](./docd/debian.sh)
-    - [./docd/alpine.sh](./docd/alpine.sh)
-    - [./docd/appengine.sh](./docd/appengine.sh)
-
-    The `debian` version uses the Debian package repository which can vary with builds. The `alpine` version uses a very cut down Linux distribution to produce a container ~40MB. It also locks the dependency versions for consistency, but may miss out on future updates. The `appengine` version is a flex based custom runtime for Google Cloud.
-
-3.  via the command line.
-
-    Documents can be sent as an argument, e.g.
-
-        $ docd -input document.pdf
+    $ docd -input document.pdf
 
 ### Optional flags
 
-- `addr` - the bind address for the HTTP server, default is ":8888"
-- `log-level`
-  - 0: errors & critical info
-  - 1: inclues 0 and logs each request as well
-  - 2: include 1 and logs the response payloads
-- `readability-length-low` - sets the readability length low if the ?readability=1 parameter is set
-- `readability-length-high` - sets the readability length high if the ?readability=1 parameter is set
-- `readability-stopwords-low` - sets the readability stopwords low if the ?readability=1 parameter is set
-- `readability-stopwords-high` - sets the readability stopwords high if the ?readability=1 parameter is set
-- `readability-max-link-density` - sets the readability max link density if the ?readability=1 parameter is set
-- `readability-max-heading-distance` - sets the readability max heading distance if the ?readability=1 parameter is set
-- `readability-use-classes` - comma separated list of readability classes to use if the ?readability=1 parameter is set
-
-### How to start the service
-
-    $ # This will only log errors and critical info
-    $ docd -log-level 0
-
-    $ # This will run on port 8000 and log each request
-    $ docd -addr :8000 -log-level 1
+- `readability-length-low` - sets the readability length low for HTML documents
+- `readability-length-high` - sets the readability length high for HTML documents
+- `readability-stopwords-low` - sets the readability stopwords low for HTML documents
+- `readability-stopwords-high` - sets the readability stopwords high for HTML documents
+- `readability-max-link-density` - sets the readability max link density for HTML documents
+- `readability-max-heading-distance` - sets the readability max heading distance for HTML documents
+- `readability-use-classes` - comma separated list of readability classes to use for HTML documents
 
 ## Example usage (code)
-
-Some basic code is shown below, but normally you would accept the file by HTTP or open it from the file system.
-
-This should be enough to get you started though.
-
-### Use case 1: run locally
 
 > Note: this assumes you have the [dependencies](#dependencies) installed.
 
@@ -115,30 +78,6 @@ import (
 
 func main() {
 	res, err := docconv.ConvertPath("your-file.pdf")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println(res)
-}
-```
-
-### Use case 2: request over the network
-
-```go
-package main
-
-import (
-	"fmt"
-	"log"
-
-	"code.sajari.com/docconv/client"
-)
-
-func main() {
-	// Create a new client, using the default endpoint (localhost:8888)
-	c := client.New()
-
-	res, err := client.ConvertPath(c, "your-file.pdf")
 	if err != nil {
 		log.Fatal(err)
 	}

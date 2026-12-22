@@ -1,7 +1,6 @@
 package docconv // import "code.sajari.com/docconv"
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -123,22 +122,4 @@ func ConvertPath(path string) (*Response, error) {
 	defer f.Close()
 
 	return Convert(f, mimeType, true)
-}
-
-// ConvertPathReadability converts a local path to text, with the given readability
-// option.
-func ConvertPathReadability(path string, readability bool) ([]byte, error) {
-	mimeType := MimeTypeByExtension(path)
-
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-
-	data, err := Convert(f, mimeType, readability)
-	if err != nil {
-		return nil, err
-	}
-	return json.Marshal(data)
 }
